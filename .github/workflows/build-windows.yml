@@ -1,7 +1,10 @@
 name: Construire l'exécutable Windows
 on:
   push:
+    branches: [main]
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: windows-latest
@@ -19,7 +22,18 @@ jobs:
           pyinstaller --noconfirm --windowed --name EtatsFinanciersSYSCOHADA
           --exclude-module PySide6.QtWebEngineCore --exclude-module PySide6.QtWebEngineWidgets
           --exclude-module PySide6.QtPdf main.py
+      - name: Archive zip
+        run: Compress-Archive -Path dist/EtatsFinanciersSYSCOHADA -DestinationPath EtatsFinanciersSYSCOHADA-Windows.zip
       - uses: actions/upload-artifact@v4
         with:
           name: EtatsFinanciersSYSCOHADA-Windows
           path: dist/EtatsFinanciersSYSCOHADA
+      - name: Publication (page Releases)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: États Financiers SYSCOHADA v1.0.${{ github.run_number }}
+          body: |
+            Télécharger **EtatsFinanciersSYSCOHADA-Windows.zip**, le décompresser,
+            puis lancer `EtatsFinanciersSYSCOHADA.exe` (aucune installation de Python nécessaire).
+          files: EtatsFinanciersSYSCOHADA-Windows.zip
